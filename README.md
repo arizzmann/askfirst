@@ -130,7 +130,6 @@ From Round 1, shown in the app as targets only:
 
 - **Prakalya E** — team lead. Application development, reply parser, schema,
   deployment, repository, interface. Submits the final entry.
-  
 - **Sri Arisman M** — twelve-decision model, impact weights, question budgeter,
   test cases, testing, written technical explanation.
   
