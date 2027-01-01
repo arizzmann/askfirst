@@ -153,13 +153,14 @@
   }
 
   var NON_WEBSITE_BANNER = 'This build reads website requests. The twelve decisions below do not apply to this one.';
+  var NON_WEBSITE_WITHHELD = 'No client message generated: this build reads website requests, so the twelve website decisions and their questions are withheld for this request.';
 
   /* Request-type gate: this build's twelve decisions are for website /
      website-design requests. A logo, mobile app or other request must say
      so plainly instead of being asked about pages, domain and hosting. */
   function detectRequestType(requestText) {
     var lower = String(requestText || '').toLowerCase();
-    var website = /\b(website|web ?site|web ?page|landing page|home ?page|portfolio site|online (store|shop)|e-?commerce|web design|website design|site for|pages? for (our|my|the)|domain|hosting)\b/.test(lower) ||
+    var website = /\b(website|web ?site|web ?page|landing page|home ?page|portfolio site|online (store|shop)|e-?commerce|web design|website design|site for|pages? for (our|my|the)|domain|hosting|wcag|accessibility|contact form|browser support)\b/.test(lower) || /\b\d+\s*pages?\b|\b(one|two|three|four|five|six|seven|eight|nine|ten)\s+pages?\b/.test(lower) ||
       /\b(need|want|build|make|create|design|develop)\b[^.]{0,40}\bsite\b/.test(lower) ||
       /\b(store|shop|boutique)\b[^.]{0,40}\bonline\b/.test(lower) ||
       /\bonline\b[^.]{0,40}\b(store|shop|boutique|clothing)\b/.test(lower);
@@ -171,6 +172,24 @@
 
   function analyseRequest(requestText, budget) {
     budget = budget === 5 ? 5 : 7;
+    var typeInfo = detectRequestType(requestText);
+    if (!typeInfo.applies) {
+      /* Gate, do not merely warn: no website decisions, no questions and
+         no client message are generated for a non-website request. */
+      return {
+        request: String(requestText || ''),
+        requestType: typeInfo.requestType,
+        applies: false,
+        banner: typeInfo.banner,
+        messageWithheld: true,
+        vagueTerms: findVagueTerms(requestText),
+        decisions: [],
+        questions: [],
+        budget: budget,
+        openItems: [],
+        changeLog: [{ at: new Date().toISOString(), who: 'AskFirst', what: 'Request type gate: not a website request. Twelve website decisions, questions and client message withheld.' }]
+      };
+    }
     var decisions = DECISIONS.map(function (d) {
       var found = extract(d.id, requestText);
       var base = {
@@ -194,12 +213,12 @@
     decisions.forEach(function (d) {
       if (d.state !== 'Stated' && !asked[d.id]) d.clarificationNeeded = false;
     });
-    var typeInfo = detectRequestType(requestText);
     return {
       request: String(requestText || ''),
       requestType: typeInfo.requestType,
       applies: typeInfo.applies,
       banner: typeInfo.banner,
+      messageWithheld: false,
       vagueTerms: findVagueTerms(requestText),
       decisions: decisions,
       questions: questions,
@@ -222,6 +241,7 @@
   }
 
   function buildMessage(analysis) {
+    if (analysis.applies === false) return '';
     var lines = [
       'Hi, before I quote, here is what I understood from your message, with a few assumptions marked.',
       'Reply yes if it all looks right, or correct any number.',
@@ -235,6 +255,10 @@
 
   /* Marking the message as sent: asked decisions become Waiting, never Approved. */
   function markMessageSent(analysis) {
+    if (analysis.applies === false) {
+      analysis.changeLog.push({ at: new Date().toISOString(), who: 'AskFirst', what: 'Client message withheld: request type gate. Nothing asked, nothing Waiting.' });
+      return analysis;
+    }
     var asked = {};
     analysis.questions.forEach(function (q) { asked[q.decisionId] = q.number; });
     analysis.decisions.forEach(function (d) {
@@ -311,6 +335,12 @@
     var byNumber = {};
     analysis.questions.forEach(function (q) { byNumber[q.number] = q.decisionId; });
     var result = { approved: [], corrected: [], stated: [], stillWaiting: [], newOpenItems: [], needsReview: [], injectionFlagged: false };
+    if (analysis.applies === false) {
+      result.needsReview.push('request-type');
+      analysis.reply = reply;
+      log.push({ at: new Date().toISOString(), who: 'AskFirst', what: 'Reply not parsed against website decisions: request type gate. Nothing approved.' });
+      return result;
+    }
 
     if (!reply.trim()) {
       result.stillWaiting = analysis.questions.map(function (q) { return q.decisionId; });
@@ -600,12 +630,15 @@
 
   function buildBrief(project, analysis, options) {
     options = options || {};
-    var settled = analysis.decisions.filter(function (d) { return d.state === 'Stated' || d.state === 'Approved'; });
-    var open = analysis.decisions.filter(function (d) { return d.state !== 'Stated' && d.state !== 'Approved'; });
+    var gated = analysis.applies === false;
+    var settled = gated ? [] : analysis.decisions.filter(function (d) { return d.state === 'Stated' || d.state === 'Approved'; });
+    var open = gated ? [] : analysis.decisions.filter(function (d) { return d.state !== 'Stated' && d.state !== 'Approved'; });
     var provisional = !analysis.reply || !analysis.reply.trim();
     var lines = [];
     lines.push('AskFirst brief: ' + (project.name || 'Untitled project'));
     lines.push('A brief the client has agreed to.');
+    if (gated) lines.push(analysis.banner || NON_WEBSITE_BANNER);
+    if (gated) lines.push(NON_WEBSITE_WITHHELD);
     if (provisional) lines.push('PROVISIONAL: no client reply yet. Nothing below marked provisional is agreed.');
     lines.push('');
     lines.push('Original client request (exact wording):');
@@ -659,7 +692,7 @@
     buildMessage: buildMessage, markMessageSent: markMessageSent,
     parseReply: parseReply, buildBrief: buildBrief, redact: redact,
     findVagueTerms: findVagueTerms, decisionById: decisionById,
-    detectRequestType: detectRequestType, NON_WEBSITE_BANNER: NON_WEBSITE_BANNER
+    detectRequestType: detectRequestType, NON_WEBSITE_BANNER: NON_WEBSITE_BANNER, NON_WEBSITE_WITHHELD: NON_WEBSITE_WITHHELD
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AskFirstEngine = api;

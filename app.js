@@ -58,7 +58,7 @@
     if (budgetRadio) budgetRadio.checked = true;
     renderAnalysis();
     renderMessage();
-    if (saved.clientMessage) $('client-message').value = saved.clientMessage;
+    if (saved.clientMessage && current.analysis.applies !== false) $('client-message').value = saved.clientMessage;
     renderBrief();
     show(saved.screen && saved.screen !== 'dashboard' ? saved.screen : 'analysis');
     return true;
@@ -93,8 +93,9 @@
     }
     $('recent-list').innerHTML = all.map(function (p) {
       var settled = p.analysis.decisions.filter(function (d) { return d.state === 'Stated' || d.state === 'Approved'; }).length;
+      var stateLine = p.analysis.applies === false ? 'Not a website request: decisions withheld' : settled + ' of 12 settled';
       return '<div class="recent-item"><span><strong>' + esc(p.name || 'Untitled') + '</strong><br>' +
-        '<small class="muted">' + esc((p.updatedAt || '').slice(0, 10)) + ' · ' + settled + ' of 12 settled</small></span>' +
+        '<small class="muted">' + esc((p.updatedAt || '').slice(0, 10)) + ' · ' + stateLine + '</small></span>' +
         '<button type="button" data-open="' + esc(p.id) + '">Open</button></div>';
     }).join('');
     $('recent-list').querySelectorAll('[data-open]').forEach(function (btn) {
@@ -133,6 +134,15 @@
       bannerEl.textContent = typeInfo.applies ? '' : (typeInfo.banner || E.NON_WEBSITE_BANNER);
       bannerEl.classList.toggle('hidden', !!typeInfo.applies);
     }
+    $('decisions-heading').textContent = typeInfo.applies ? 'The 12 decisions' : 'The 12 decisions: not applicable to this request';
+    $('btn-to-message').disabled = !typeInfo.applies;
+    $('btn-to-message').textContent = typeInfo.applies ? 'Build the client message' : 'Client message withheld for non-website requests';
+    if (!typeInfo.applies) {
+      $('decisions').innerHTML = '<article class="decision"><h3>Withheld</h3>' +
+        '<p class="value">No website decisions are shown for this request.</p>' +
+        '<p class="muted">Pages, domain, hosting and the other website decisions do not apply here, so AskFirst does not ask about them and generates no client message.</p></article>';
+      return;
+    }
     $('decisions').innerHTML = a.decisions.map(function (d) {
       return '<article class="decision"><h3>' + esc(d.name) + '</h3>' +
         '<span class="badge b-' + esc(d.state) + '">' + esc(d.state) + '</span>' +
@@ -155,6 +165,18 @@
 
   function renderMessage() {
     if (!current) return;
+    var gated = current.analysis.applies === false;
+    var note = $('message-withheld');
+    if (note) {
+      note.textContent = gated ? E.NON_WEBSITE_WITHHELD : '';
+      note.classList.toggle('hidden', !gated);
+    }
+    $('client-message').disabled = gated;
+    $('btn-copy-message').disabled = gated;
+    $('reply-text').disabled = gated;
+    $('btn-parse').disabled = gated;
+    $('btn-cafe-reply').disabled = gated;
+    if (gated) { $('client-message').value = ''; current.clientMessage = ''; return; }
     /* Keep the freelancer's edited message; only regenerate when there is
        no saved edit for this project. */
     $('client-message').value = current.clientMessage || E.buildMessage(current.analysis);
@@ -163,11 +185,13 @@
   function renderBrief() {
     if (!current) return;
     var a = current.analysis;
-    var settled = a.decisions.filter(function (d) { return d.state === 'Stated' || d.state === 'Approved'; }).length;
-    var waiting = a.decisions.filter(function (d) { return d.state === 'Waiting'; }).length;
-    var open = a.decisions.length - settled;
-    $('brief-summary').innerHTML = '<div class="summary-grid">' +
-      '<div><strong>' + settled + '</strong>Settled of 12</div>' +
+    var gated = a.applies === false;
+    var settled = gated ? 0 : a.decisions.filter(function (d) { return d.state === 'Stated' || d.state === 'Approved'; }).length;
+    var waiting = gated ? 0 : a.decisions.filter(function (d) { return d.state === 'Waiting'; }).length;
+    var open = gated ? 0 : a.decisions.length - settled;
+    $('brief-summary').innerHTML = (gated ? '<p class="banner">' + esc(a.banner || E.NON_WEBSITE_BANNER) + '</p>' : '') +
+      '<div class="summary-grid">' +
+      '<div><strong>' + settled + '</strong>' + (gated ? 'Settled (withheld)' : 'Settled of 12') + '</div>' +
       '<div><strong>' + waiting + '</strong>Waiting on client</div>' +
       '<div><strong>' + open + '</strong>Still open</div>' +
       '<div><strong>' + a.openItems.length + '</strong>New open items</div></div>' +
@@ -233,6 +257,7 @@
 
   $('btn-parse').addEventListener('click', function () {
     if (!current) { $('parse-result').innerHTML = '<p class="error">Analyse a request first.</p>'; return; }
+    if (current.analysis.applies === false) { $('parse-result').innerHTML = '<p class="error">' + esc(E.NON_WEBSITE_WITHHELD) + '</p>'; return; }
     var r = E.parseReply(current.analysis, $('reply-text').value);
     saveProject(); renderAnalysis(); renderBrief();
     var name = function (id) { return E.decisionById(current.analysis, id).name; };

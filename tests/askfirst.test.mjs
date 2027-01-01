@@ -98,14 +98,14 @@ const CAFE_REPLY = '1 is right except make it six pages, I want a page for the e
 const statedCases = [
   ['We need a 4 pages website for our shop.', 'pages', 'Stated'],
   ['We need eight pages and a contact form.', 'pages', 'Stated'],
-  ['I will provide the content and photos.', 'content', 'Stated'],
-  ['We have the photos ready.', 'content', 'Stated'],
-  ['Please finish within 3 weeks.', 'deadline', 'Stated'],
-  ['We want 2 revisions included.', 'revisions', 'Stated'],
+  ['For our website, I will provide the content and photos.', 'content', 'Stated'],
+  ['For the website, we have the photos ready.', 'content', 'Stated'],
+  ['Please finish the website within 3 weeks.', 'deadline', 'Stated'],
+  ['For our website, we want 2 revisions included.', 'revisions', 'Stated'],
   ['We already have a domain.', 'hosting', 'Stated'],
   ['Accessibility matters, WCAG please.', 'accessibility', 'Stated'],
-  ['We will pay 50% advance.', 'payment', 'Stated'],
-  ['I will approve each stage.', 'approval', 'Stated'],
+  ['For the website, we will pay 50% advance.', 'payment', 'Stated'],
+  ['For our website, I will approve each stage.', 'approval', 'Stated'],
 ];
 for (const [req, id, st] of statedCases) {
   const a = E.analyseRequest(req, 7);
@@ -189,11 +189,11 @@ for (const [req, reply] of unseen) {
 }
 {
   const a = E.analyseRequest('asdf qwer zxcv', 7);
-  check('gibberish: 12 decisions, no crash', a.decisions.length === 12);
-  check('gibberish: nothing stated or approved', a.decisions.every(d => d.state === 'Inferred' || d.state === 'Unresolved'));
-  check('gibberish: still asks <=7', a.questions.length === 7);
+  check('gibberish: gated, no website decisions, no crash', a.applies === false && a.decisions.length === 0);
+  check('gibberish: nothing stated or approved', a.decisions.every(d => d.state !== 'Approved'));
+  check('gibberish: no questions generated', a.questions.length === 0);
   const empty = E.analyseRequest('', 7);
-  check('empty request: degrades, no crash', empty.decisions.length === 12 && empty.decisions.every(d => d.state !== 'Approved'));
+  check('empty request: gated, degrades, no crash', empty.applies === false && empty.decisions.length === 0 && empty.questions.length === 0);
 }
 
 /* --- Friday parser false-confirmation cases --- */
@@ -348,6 +348,33 @@ for (const bare of ['yes', 'ok', 'yep', 'sure', 'fine', '👍']) {
     state(a,'payment') === 'Waiting' && a.openItems.some(o => /order online/i.test(o.text) && o.state === 'Unresolved'));
   check('cafe regression: stillWaiting only payment', r.stillWaiting.join(',') === 'payment');
 }
+
+/* --- Friday retest gate: non-website requests generate nothing --- */
+for (const [req, name] of [
+  ['I need a logo for my bakery. Something clean and memorable, with our name in a warm colour.', 'logo'],
+  ['We need a mobile app for our gym members to book classes and track workouts.', 'mobile app'],
+]) {
+  const a = E.analyseRequest(req, 7);
+  check('gate ' + name + ': applies false with banner', a.applies === false && !!a.banner);
+  check('gate ' + name + ': no decisions presented', a.decisions.length === 0);
+  check('gate ' + name + ': questions empty', a.questions.length === 0);
+  check('gate ' + name + ': message withheld empty', E.buildMessage(a) === '' && a.messageWithheld === true);
+  E.markMessageSent(a);
+  check('gate ' + name + ': mark sent asks nothing', a.decisions.length === 0 && a.questions.length === 0);
+  const r = E.parseReply(a, 'Yes, all fine. 1 is right, make it six pages.');
+  check('gate ' + name + ': reply approves nothing', r.approved.length === 0 && r.stillWaiting.length === 0);
+  const brief = E.buildBrief({ name: 'Gated' }, a, {});
+  check('gate ' + name + ': brief settled empty', brief.includes('None yet. Nothing is confirmed.') && !/\[ \]/.test(brief));
+  check('gate ' + name + ': brief claims no website decisions',
+    !/Number of pages|Hosting and domain|Five pages|domain and hosting account/i.test(brief), brief);
+  check('gate ' + name + ': brief states withheld', brief.includes('No client message generated'));
+}
+{
+  const a = E.analyseRequest(CAFE, 7);
+  check('gate cafe: message still 755 chars', E.buildMessage(a).length === 755, String(E.buildMessage(a).length));
+  check('gate cafe: 12 decisions 7 questions unchanged', a.decisions.length === 12 && a.questions.length === 7);
+}
+
 
 console.log(`AskFirst tests: ${pass} passed, ${fail} failed, ${pass + fail} total`);
 if (failures.length) { console.log('FAILURES:\n- ' + failures.join('\n- ')); process.exit(1); }
