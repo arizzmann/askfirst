@@ -284,5 +284,70 @@ for (const bare of ['yes', 'ok', 'yep', 'sure', 'fine', '👍']) {
   check('friday sweep: zero false confirmations, approved only sent+evidenced', ok);
 }
 
+/* --- Friday live-test fixes, 1 Jan 2027 --- */
+{
+  const logo = E.analyseRequest('I need a logo for my bakery. Something clean and memorable, with our name in a warm colour.', 7);
+  check('request type: logo does not apply', logo.applies === false && logo.requestType === 'other');
+  check('request type: logo banner exact', logo.banner === 'This build reads website requests. The twelve decisions below do not apply to this one.');
+  const app = E.analyseRequest('We need a mobile app for our gym members to book classes and track workouts.', 7);
+  check('request type: mobile app does not apply', app.applies === false && !!app.banner);
+  for (const [req, name] of [
+    [CAFE, 'cafe'],
+    ['I am a photographer and need a portfolio website for my wedding work.', 'portfolio'],
+    ['We want an online clothing store for our boutique.', 'e-commerce'],
+    ['Need a simple landing page for our tuition centre in Coimbatore.', 'tuition landing'],
+    ['hi we need a website for our shop menu photos address timings please tell us what you need', 'unpunctuated website'],
+  ]) {
+    const a = E.analyseRequest(req, 7);
+    check('request type: ' + name + ' applies, no banner', a.applies === true && a.banner === null, a.requestType);
+  }
+  check('request type: detectRequestType exported', E.detectRequestType(CAFE).applies === true);
+}
+{
+  const { a, r } = run(CAFE, '3 is right except make it three weeks');
+  const d = E.decisionById(a, 'deadline');
+  check('correction 3: stored against deadline', /three weeks/.test(d.clientCorrection || ''), d.clientCorrection);
+  check('correction 3: unconfirmed, not approved', d.state !== 'Approved' && d.needsReview === true);
+  check('correction 3: recorded in result + log', r.corrected.includes('deadline') &&
+    a.changeLog.some(c => /corrected by client \(unconfirmed/.test(c.what) && /three weeks/.test(c.what)));
+  check('correction 3: brief shows unconfirmed correction',
+    E.buildBrief({ name: 'X' }, a, {}).includes('Client correction (unconfirmed, not approved): "make it three weeks"'));
+}
+{
+  const { a } = run(CAFE, '7 is right except make it 30% advance and 70% on launch');
+  const d = E.decisionById(a, 'payment');
+  check('correction 7: stored against payment', /30% advance and 70% on launch/.test(d.clientCorrection || ''), d.clientCorrection);
+  check('correction 7: unconfirmed, not approved', d.state !== 'Approved' && d.needsReview === true);
+}
+{
+  const { a, r } = run(CAFE, '3 is right except make it three weeks, and 4 is right except three revision rounds');
+  const dl = E.decisionById(a, 'deadline'), rv = E.decisionById(a, 'revisions');
+  check('compound correction: deadline stored', /three weeks/.test(dl.clientCorrection || ''), dl.clientCorrection);
+  check('compound correction: revisions stored, not dropped', /three revision rounds/.test(rv.clientCorrection || ''), rv.clientCorrection);
+  check('compound correction: neither auto-approved', dl.state !== 'Approved' && rv.state !== 'Approved');
+  check('compound correction: both in result', r.corrected.includes('deadline') && r.corrected.includes('revisions'));
+  const brief = E.buildBrief({ name: 'X' }, a, {});
+  check('compound correction: both in brief', brief.includes('make it three weeks') && brief.includes('three revision rounds'));
+}
+{
+  const { a } = run(CAFE, 'Actually we need six pages, not five.');
+  const pages = E.decisionById(a, 'pages');
+  check('free-text pages: corrected five to six', pages.value === 'Six pages' && pages.correctedFrom === 'Five pages', pages.value);
+  check('free-text pages: approved with evidence', pages.state === 'Approved' && /six pages/i.test(pages.evidence));
+  check('free-text pages: not filed as open item', !a.openItems.some(o => /six pages/i.test(o.text)));
+  const brief = E.buildBrief({ name: 'X' }, a, {});
+  check('free-text pages: brief current value six', brief.includes('Number of pages: Six pages'));
+}
+{
+  /* Cafe path regression after all three fixes. */
+  const { a, r } = run(CAFE, CAFE_REPLY);
+  check('cafe regression: applies, no banner', a.applies === true && a.banner === null);
+  check('cafe regression: pages six approved', E.decisionById(a,'pages').value === 'Six pages' && state(a,'pages') === 'Approved');
+  check('cafe regression: five approvals', ['content','deadline','revisions','hosting','handover'].every(id => state(a,id) === 'Approved'));
+  check('cafe regression: payment waiting, ordering unresolved',
+    state(a,'payment') === 'Waiting' && a.openItems.some(o => /order online/i.test(o.text) && o.state === 'Unresolved'));
+  check('cafe regression: stillWaiting only payment', r.stillWaiting.join(',') === 'payment');
+}
+
 console.log(`AskFirst tests: ${pass} passed, ${fail} failed, ${pass + fail} total`);
 if (failures.length) { console.log('FAILURES:\n- ' + failures.join('\n- ')); process.exit(1); }

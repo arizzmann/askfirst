@@ -32,7 +32,7 @@ Or open `index.html` directly in a browser. Deploy by uploading
 node tests/askfirst.test.mjs
 ```
 
-137 labelled checks at time of writing, including the exact cafe worked example
+166 labelled checks at time of writing, including the exact cafe worked example
 from our Round 1 submission, three unseen requests run end to end (photographer
 portfolio, clothing e-commerce, tuition-centre landing page), gibberish and
 empty requests degrading honestly, partial replies, corrections and
@@ -42,7 +42,7 @@ the sent set, conditional exceptions, volunteered statements about unasked
 decisions, ambiguous replies, contradictions, off-topic text, new
 requirements, no reply, and prompt-injection text pasted as a client reply.
 
-Zero false confirmations is scoped to those 137 labelled checks actually run:
+Zero false confirmations is scoped to those 166 labelled checks actually run:
 in every one, an `Approved` decision was in the sent question set and carries
 client evidence text. It is not a claim about every reply a human could write.
 
@@ -146,7 +146,7 @@ From Round 1, shown in the app as targets only:
   questions, edited message, reply, brief state, current screen) saved on
   every change and restored on reload, so a refresh mid-work loses nothing
 - Responsive and keyboard-accessible UI
-- 137 automated tests including the cafe worked example and three unseen
+- 166 automated tests including the cafe worked example and three unseen
   requests run end to end
 
 ## What does not work yet (honest limitations)

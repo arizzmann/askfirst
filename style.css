@@ -66,3 +66,5 @@ blockquote{margin:0;padding:1rem;background:#f4f1fd;border-left:4px solid var(--
 .summary-grid strong{display:block;font-size:1.4rem}
 footer{border-top:1px solid var(--line);padding:1.2rem;color:var(--muted);font-size:.9rem;max-width:980px;margin:0 auto}
 mark{background:#fde68a;padding:0 .15rem;border-radius:.2rem}
+.banner{background:#fff7ed;border:1.5px solid var(--reopened);color:#7c2d12;border-radius:.8rem;
+  padding:.9rem 1.1rem;font-weight:600;margin:1rem 0}

@@ -125,12 +125,21 @@
     $('vague-line').textContent = a.vagueTerms.length
       ? 'Vague terms highlighted: ' + a.vagueTerms.join(', ') + '. Each one is a guess waiting to happen, so the questions below pin them down.'
       : 'No vague terms spotted.';
+    var typeInfo = (typeof a.applies === 'boolean')
+      ? { applies: a.applies, banner: a.banner }
+      : E.detectRequestType(a.request);
+    var bannerEl = $('request-type-banner');
+    if (bannerEl) {
+      bannerEl.textContent = typeInfo.applies ? '' : (typeInfo.banner || E.NON_WEBSITE_BANNER);
+      bannerEl.classList.toggle('hidden', !!typeInfo.applies);
+    }
     $('decisions').innerHTML = a.decisions.map(function (d) {
       return '<article class="decision"><h3>' + esc(d.name) + '</h3>' +
         '<span class="badge b-' + esc(d.state) + '">' + esc(d.state) + '</span>' +
         (d.questionNumber ? ' <span class="muted">Question ' + d.questionNumber + '</span>' : '') +
         '<p class="value">' + esc(d.value) + '</p>' +
         (d.correctedFrom ? '<p class="muted">Corrected from: ' + esc(d.correctedFrom) + '</p>' : '') +
+        (d.clientCorrection ? '<p class="quote">Client correction (unconfirmed, not approved): "' + esc(d.clientCorrection) + '"</p>' : '') +
         (d.quote ? '<p class="quote">Client said: "' + esc(d.quote) + '"</p>' : '') +
         (d.evidence ? '<p class="quote">Approval evidence: "' + esc(d.evidence) + '"</p>' : '') +
         '<p class="muted">If this is wrong: ' + esc(d.costIfWrong) + '</p>' +

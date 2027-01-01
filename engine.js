@@ -152,13 +152,30 @@
     return null;
   }
 
+  var NON_WEBSITE_BANNER = 'This build reads website requests. The twelve decisions below do not apply to this one.';
+
+  /* Request-type gate: this build's twelve decisions are for website /
+     website-design requests. A logo, mobile app or other request must say
+     so plainly instead of being asked about pages, domain and hosting. */
+  function detectRequestType(requestText) {
+    var lower = String(requestText || '').toLowerCase();
+    var website = /\b(website|web ?site|web ?page|landing page|home ?page|portfolio site|online (store|shop)|e-?commerce|web design|website design|site for|pages? for (our|my|the)|domain|hosting)\b/.test(lower) ||
+      /\b(need|want|build|make|create|design|develop)\b[^.]{0,40}\bsite\b/.test(lower) ||
+      /\b(store|shop|boutique)\b[^.]{0,40}\bonline\b/.test(lower) ||
+      /\bonline\b[^.]{0,40}\b(store|shop|boutique|clothing)\b/.test(lower);
+    if (website) return { requestType: 'website', applies: true, banner: null };
+    var other = /\b(logo|mobile app|android app|ios app|app for|branding|brand identity|poster|flyer|video|animation|resume|cv|business cards?|packaging|illustration|social media posts?|seo campaign|marketing campaign)\b/.test(lower);
+    if (other) return { requestType: 'other', applies: false, banner: NON_WEBSITE_BANNER };
+    return { requestType: 'unknown', applies: false, banner: NON_WEBSITE_BANNER };
+  }
+
   function analyseRequest(requestText, budget) {
     budget = budget === 5 ? 5 : 7;
     var decisions = DECISIONS.map(function (d) {
       var found = extract(d.id, requestText);
       var base = {
         id: d.id, name: d.name, impact: d.impact, costIfWrong: d.costIfWrong,
-        question: d.question, evidence: '', correctedFrom: '', needsReview: false
+        question: d.question, evidence: '', correctedFrom: '', clientCorrection: '', needsReview: false
       };
       if (found) {
         base.state = 'Stated'; base.value = found.value; base.quote = found.quote;
@@ -177,8 +194,12 @@
     decisions.forEach(function (d) {
       if (d.state !== 'Stated' && !asked[d.id]) d.clarificationNeeded = false;
     });
+    var typeInfo = detectRequestType(requestText);
     return {
       request: String(requestText || ''),
+      requestType: typeInfo.requestType,
+      applies: typeInfo.applies,
+      banner: typeInfo.banner,
       vagueTerms: findVagueTerms(requestText),
       decisions: decisions,
       questions: questions,
@@ -276,6 +297,14 @@
     return nums;
   }
 
+  /* The client's own correction words, kept verbatim against the decision:
+     text after except/but, else the whole clause. Stored unconfirmed. */
+  function correctionText(sentence) {
+    var m = sentence.match(/\b(?:except|but|instead)\b[:,]?\s+(.+)$/i);
+    var text = (m ? m[1] : sentence).replace(/[.!?]+$/, '').trim();
+    return text;
+  }
+
   function parseReply(analysis, replyText) {
     var reply = String(replyText || '');
     var log = analysis.changeLog;
@@ -299,6 +328,16 @@
     }
 
     var sentences = reply.split(/(?<=[.!?])\s+|\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    /* Compound corrections: "3 is right except make it three weeks, and
+       4 is right except three revision rounds" is two answers, not one.
+       Split only when an except-clause precedes ", and <number> is/are",
+       so plain lists like "2, 3, 5 and 6 are right" stay intact. */
+    sentences = sentences.reduce(function (acc, s) {
+      if (/\bexcept\b/i.test(s)) {
+        s.split(/,\s+and\s+(?=\d+\s+(?:is|are)\b)/i).forEach(function (part) { acc.push(part.trim()); });
+      } else acc.push(s);
+      return acc;
+    }, []);
     var blanketHandled = false;
 
     sentences.forEach(function (sentence) {
@@ -441,8 +480,10 @@
         return;
       }
 
-      /* Correction, numbered or about pages. */
-      var isCorrection = /\b(except|but|instead|change|make it|rather)\b/.test(lower);
+      /* Correction, numbered or about pages. Free-text page counts count
+         too: "Actually we need six pages, not five." */
+      var isCorrection = /\b(except|but|instead|change|make it|rather)\b/.test(lower) ||
+        (/\bpages?\b/.test(lower) && /\b(actually|need|want)\b/.test(lower) && !!correctedPagesValue(sentence));
       if (isCorrection) {
         var targetId = numbers.length ? byNumber[numbers[0]] : null;
         var pagesVal = correctedPagesValue(sentence);
@@ -459,11 +500,17 @@
             approve(cd, sentence, log, newVal);
             result.corrected.push(cd.id); result.approved.push(cd.id);
           } else {
+            /* Decisions 2-7 (and any non-page correction): store the
+               client's correction words against the decision, shown as
+               corrected-by-client and unconfirmed. Never auto-approve:
+               the freelancer must confirm the corrected terms first. */
             cd.state = cd.state === 'Approved' ? 'Reopened' : 'Waiting';
             cd.needsReview = true;
             cd.evidence = sentence;
+            cd.clientCorrection = correctionText(sentence);
+            result.corrected.push(cd.id);
             result.needsReview.push(cd.id);
-            log.push({ at: new Date().toISOString(), who: 'Client', what: cd.name + ' correction needs freelancer review: "' + sentence + '"' });
+            log.push({ at: new Date().toISOString(), who: 'Client', what: cd.name + ' corrected by client (unconfirmed, needs review): "' + cd.clientCorrection + '". Not approved.' });
           }
           /* Other numbers in the same sentence with approval words still approve. */
           numbers.slice(1).forEach(function (n) {
@@ -569,6 +616,7 @@
     settled.forEach(function (d) {
       lines.push('- ' + d.name + ': ' + d.value + ' [' + d.state + ']' +
         (d.correctedFrom ? ' (corrected from: ' + d.correctedFrom + ')' : ''));
+      if (d.clientCorrection) lines.push('  Client correction (unconfirmed, not approved): "' + d.clientCorrection + '"');
       if (d.evidence) lines.push('  Client words: "' + d.evidence + '"');
       else if (d.quote) lines.push('  Client words: "' + d.quote + '"');
     });
@@ -576,6 +624,7 @@
     lines.push('Open decisions (not agreed):');
     open.forEach(function (d) {
       lines.push('- ' + d.name + ': ' + d.value + ' [' + d.state + (provisional ? ', provisional' : '') + ']');
+      if (d.clientCorrection) lines.push('  Client correction (unconfirmed, not approved): "' + d.clientCorrection + '"');
     });
     analysis.openItems.forEach(function (o) {
       lines.push('- New open item: ' + o.text + ' [' + o.state + ']');
@@ -609,7 +658,8 @@
     analyseRequest: analyseRequest, buildQuestions: buildQuestions,
     buildMessage: buildMessage, markMessageSent: markMessageSent,
     parseReply: parseReply, buildBrief: buildBrief, redact: redact,
-    findVagueTerms: findVagueTerms, decisionById: decisionById
+    findVagueTerms: findVagueTerms, decisionById: decisionById,
+    detectRequestType: detectRequestType, NON_WEBSITE_BANNER: NON_WEBSITE_BANNER
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AskFirstEngine = api;
