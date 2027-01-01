@@ -3,6 +3,9 @@
 **A brief the client has agreed to.**
 Team Deuce · BuildWithBold final round
 
+Live: https://askfirst-deuce.pages.dev/
+Repository: https://github.com/arizzmann/askfirst
+
 AskFirst turns a vague client request into a clear, editable project brief.
 The freelancer pastes the original request, AskFirst checks it against 12 project
 decisions, generates at most seven accept-or-correct questions, parses the client's
@@ -23,7 +26,7 @@ python3 -m http.server 8000
 ```
 
 Or open `index.html` directly in a browser. Deploy by uploading
-`index.html`, `style.css`, `engine.js` and `app.js` to any static host
+`index.html`, `style.css`, `engine.js`, `app.js`, `logo.png`, `mark.svg` and `lockup.svg` to any static host
 (Cloudflare Pages, Netlify, Vercel, GitHub Pages).
 
 ## Test it
@@ -65,7 +68,7 @@ ordering kept as a new Unresolved open item.
 
 Four screens in one page:
 
-1. **Dashboard** — new project, cafe example, recent projects (localStorage),
+1. **Home** — new project, cafe example, recent projects (localStorage),
    measurement targets.
 2. **Analysis** — original request preserved word for word, vague terms
    highlighted, all 12 decisions with state, value, quote, cost if wrong, and
@@ -73,7 +76,7 @@ Four screens in one page:
 3. **Ask & reply** — editable accept-or-correct message (max 7 questions,
    budget toggle 5 vs 7), copy button, never auto-sends; paste the client reply
    and parse it.
-4. **Brief** — settled requirements, open decisions, deliverables checklist
+4. **Brief** — open decisions to be confirmed above settled requirements, deliverables checklist
    (settled only), approval record with client words, provisional mode when
    there is no reply, change log, freelancer edits labelled as edits, copy and
    plain-text export, redaction toggle, delete project/data.
@@ -84,7 +87,7 @@ accessibility, handover/file ownership, payment terms, approval contact,
 scope growth.
 
 Six states: Stated, Inferred, Waiting, Approved, Reopened, Unresolved.
-Only Stated and Approved appear as settled. Inferred defaults are proposals,
+Mapping: Stated and Approved are Confirmed; Inferred and Reopened are Unclear; Waiting and Unresolved are Missing, marked to be confirmed. Only Stated and Approved appear as settled. Inferred defaults are proposals,
 never dressed as agreed. Unanswered questions stay Waiting.
 
 ## Architecture
@@ -144,8 +147,8 @@ From Round 1, shown in the app as targets only:
   provisional mode, change log, labelled freelancer edits
 - Copy brief, plain-text export, redaction toggle, delete project and all data
 - Recent projects in localStorage, and the full current project (analysis,
-  questions, edited message, reply, brief state, current screen) saved on
-  every change and restored on reload, so a refresh mid-work loses nothing
+  questions, edited message, reply and brief state) saved on every change;
+  a refresh lands on Home and one click on Brief restores the saved project
 - Responsive and keyboard-accessible UI
 - 186 automated tests including the cafe worked example and three unseen
   requests run end to end
@@ -154,7 +157,7 @@ From Round 1, shown in the app as targets only:
 
 - Single user only: no accounts, database or multi-user sync in this build.
   Projects live in one browser's localStorage only (recent list plus the full
-  current project, restored on reload); clearing browser data deletes them,
+  current project; refresh lands on Home, Brief restores it); clearing browser data deletes them,
   and nothing syncs between devices or people. The Round 1 design (Next.js,
   Supabase Postgres with row-level security, Vercel) is the production path,
   not this build.
