@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AskFirst — A brief the client has agreed to</title>
+<meta name="description" content="AskFirst turns vague client requests into clear briefs. Nothing is confirmed unless the client said it or agreed to it.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#dashboard" aria-label="AskFirst home">
+    <span class="brand-mark" aria-hidden="true">?</span>
+    <span><strong>AskFirst</strong><small>A brief the client has agreed to.</small></span>
+  </a>
+  <nav aria-label="AskFirst steps">
+    <button type="button" class="navbtn" data-go="dashboard">Dashboard</button>
+    <button type="button" class="navbtn" data-go="analysis">1 Analyse</button>
+    <button type="button" class="navbtn" data-go="message">2 Ask &amp; reply</button>
+    <button type="button" class="navbtn" data-go="brief">3 Brief</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Screen 1: Dashboard -->
+  <section id="screen-dashboard" class="screen" aria-labelledby="dash-h">
+    <div class="hero">
+      <p class="eyebrow">Team Deuce · BuildWithBold final</p>
+      <h1 id="dash-h">Stop guessing what the client meant.</h1>
+      <p class="lede">Paste a vague request. AskFirst checks 12 project decisions, asks at most seven
+      accept-or-correct questions, reads the reply, and builds a brief where
+      <strong>nothing is confirmed unless the client said it or agreed to it.</strong>
+      Silence is never approval.</p>
+      <div class="row">
+        <button type="button" class="primary" id="btn-new">New project</button>
+        <button type="button" class="ghost" id="btn-cafe">Try the cafe example</button>
+      </div>
+      <p class="fine">Runs fully in your browser. No sign-in. Deterministic rule engine, no live AI call in this build.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Recent projects</h2>
+        <div id="recent-list"><p class="muted">No projects yet. Start one, or try the cafe example.</p></div>
+        <button type="button" class="danger-ghost" id="btn-delete-all">Delete all my AskFirst data</button>
+      </div>
+      <div class="card">
+        <h2>What we are measuring</h2>
+        <p class="muted">Targets from our Round 1 proposal. These are targets, not results.</p>
+        <ul id="metrics" class="metrics"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 2: Analysis -->
+  <section id="screen-analysis" class="screen hidden" aria-labelledby="analysis-h">
+    <h1 id="analysis-h">New project analysis</h1>
+    <div class="card">
+      <label for="project-name">Project name</label>
+      <input id="project-name" type="text" placeholder="e.g. Cafe website" autocomplete="off">
+      <label for="request-text">Original client request, exactly as received</label>
+      <textarea id="request-text" rows="6" placeholder="Paste the client's message here, word for word."></textarea>
+      <div class="row wrap">
+        <fieldset class="budget">
+          <legend>Question budget</legend>
+          <label><input type="radio" name="budget" value="7" checked> 7 questions</label>
+          <label><input type="radio" name="budget" value="5"> 5 questions (test)</label>
+        </fieldset>
+        <button type="button" class="primary" id="btn-analyse">Analyse request</button>
+      </div>
+      <p id="analyse-error" class="error" role="alert"></p>
+    </div>
+
+    <div id="analysis-result" class="hidden">
+      <div class="card">
+        <h2>Original request, preserved</h2>
+        <blockquote id="original-quote"></blockquote>
+        <p id="vague-line" class="muted"></p>
+      </div>
+      <h2 class="section-h">The 12 decisions</h2>
+      <div id="decisions" class="decisions"></div>
+      <div class="row">
+        <button type="button" class="primary" id="btn-to-message">Build the client message</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 3: Message + reply -->
+  <section id="screen-message" class="screen hidden" aria-labelledby="message-h">
+    <h1 id="message-h">Ask the client, then read the reply</h1>
+    <div class="card">
+      <h2>Accept-or-correct message</h2>
+      <p class="muted">Edit it if you like. Copy it and send it yourself. AskFirst never sends anything.</p>
+      <label for="client-message">Message to client</label>
+      <textarea id="client-message" rows="12"></textarea>
+      <div class="row">
+        <button type="button" class="primary" id="btn-copy-message">Copy message</button>
+        <span id="copy-note" class="muted" role="status"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Client reply</h2>
+      <label for="reply-text">Paste the client's reply exactly as received</label>
+      <textarea id="reply-text" rows="6" placeholder="e.g. 1 is right except make it six pages. 2, 3, 5 and 6 are right. 4 is fine too. Also can people order online through it?"></textarea>
+      <div class="row wrap">
+        <button type="button" class="primary" id="btn-parse">Parse reply</button>
+        <button type="button" class="ghost" id="btn-cafe-reply">Fill cafe example reply</button>
+      </div>
+      <div id="parse-result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- Screen 4: Brief -->
+  <section id="screen-brief" class="screen hidden" aria-labelledby="brief-h">
+    <h1 id="brief-h">Final brief</h1>
+    <div class="card">
+      <div class="row wrap">
+        <label class="check"><input type="checkbox" id="redact-toggle"> Redact emails, phones and amounts</label>
+        <button type="button" class="ghost" id="btn-copy-brief">Copy brief</button>
+        <button type="button" class="ghost" id="btn-export">Export plain text</button>
+        <span id="brief-note" class="muted" role="status"></span>
+      </div>
+      <div id="brief-summary"></div>
+      <label for="brief-text">Brief (settled, open, checklist, approval record, change log)</label>
+      <textarea id="brief-text" rows="24" readonly></textarea>
+      <label for="freelancer-edit">Your edit or note (marked as freelancer edit, never client-approved)</label>
+      <textarea id="freelancer-edit" rows="3" placeholder="Optional note from you. It will be labelled as your edit."></textarea>
+      <div class="row">
+        <button type="button" class="primary" id="btn-apply-edit">Add edit to brief</button>
+        <button type="button" class="danger-ghost" id="btn-delete-project">Delete this project</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>AskFirst by Team Deuce. Prakalya E (lead) and Sri Arisman M.
+  Deterministic engine in this build; AI assistance disclosed in the README.
+  Nothing is confirmed unless the client said it or agreed to it.</p>
+</footer>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
