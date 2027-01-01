@@ -319,6 +319,10 @@
     r.addEventListener('change', saveCurrent);
   });
 
+  var themeBtn=$('theme-toggle');
+  function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('askfirst-theme',t);themeBtn.textContent=t==='dark'?'Light':'Dark';}
+  setTheme(localStorage.getItem('askfirst-theme')||'light');
+  themeBtn.addEventListener('click',function(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');});
   renderMetrics();
   renderRecent();
   if (!restoreCurrent()) show('dashboard');

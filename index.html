@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,15 +10,15 @@
 <body>
 <header class="topbar">
   <a class="brand" href="#dashboard" aria-label="AskFirst home">
-    <span class="brand-mark" aria-hidden="true">?</span>
+    <span class="brand-mark" aria-hidden="true"><i></i><b>?</b></span>
     <span><strong>AskFirst</strong><small>A brief the client has agreed to.</small></span>
   </a>
   <nav aria-label="AskFirst steps">
-    <button type="button" class="navbtn" data-go="dashboard">Dashboard</button>
+    <button type="button" class="navbtn" data-go="dashboard">Home</button>
     <button type="button" class="navbtn" data-go="analysis">1 Analyse</button>
     <button type="button" class="navbtn" data-go="message">2 Ask &amp; reply</button>
     <button type="button" class="navbtn" data-go="brief">3 Brief</button>
-  </nav>
+  <button type="button" class="themebtn" id="theme-toggle" aria-label="Switch colour theme">Dark</button></nav>
 </header>
 
 <main>
@@ -36,7 +36,10 @@
         <button type="button" class="ghost" id="btn-cafe">Try the cafe example</button>
       </div>
       <p class="fine">Runs fully in your browser. No sign-in. Deterministic rule engine, no live AI call in this build.</p>
+      <div class="stats"><span><strong>12</strong> decisions</span><span><strong>7</strong> max questions</span><span><strong>6</strong> evidence states</span><span><strong>186</strong> checks passed</span></div>
     </div>
+    <section class="about card" id="about"><p class="eyebrow">About AskFirst</p><h2>Clarity before work begins.</h2><p>Freelancers lose time when “simple”, “soon” and “like that site” hide unmade decisions. AskFirst preserves the client’s exact words, separates stated facts from guesses, asks only high-impact questions, and records corrections without pretending they were approved.</p><div class="features"><article><h3>Evidence, not vibes</h3><p>Every decision carries its source quote and state.</p></article><article><h3>Respectful questions</h3><p>Accept-or-correct wording, editable, never auto-sent.</p></article><article><h3>Honest brief</h3><p>Settled, open, checklist, approval record and change log.</p></article><article><h3>Private by design</h3><p>Browser storage only, redaction and delete controls.</p></article></div></section>
+    <section class="card"><p class="eyebrow">How it works</p><div class="steps"><span><b>01</b>Paste request</span><span><b>02</b>Review decisions</span><span><b>03</b>Ask client</span><span><b>04</b>Parse reply</span><span><b>05</b>Share brief</span></div><details><summary>What AskFirst will not do</summary><p>It will not invent approval, send messages, or turn silence into consent. Non-website requests are gated instead of forced into website questions.</p></details><details><summary>Team Deuce</summary><p>Prakalya E, lead, application and interface. Sri Arisman M, decision model, budgeter and testing.</p></details></section>
 
     <div class="grid2">
       <div class="card">
