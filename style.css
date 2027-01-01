@@ -95,3 +95,8 @@ button{transition:transform .18s,background .2s,color .2s,border-color .2s}butto
 .brand-logo{transition:transform .3s}.brand:hover .brand-logo{transform:translateY(-2px)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hero h1{background:linear-gradient(100deg,var(--ink),var(--accent),var(--ink));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s ease-in-out infinite}
+.stats span,.steps span{animation:floaty 5s ease-in-out infinite}.stats span:nth-child(2),.steps span:nth-child(2){animation-delay:.5s}.stats span:nth-child(3),.steps span:nth-child(3){animation-delay:1s}.stats span:nth-child(4),.steps span:nth-child(4){animation-delay:1.5s}
+.brand-logo{animation:breathe 4s ease-in-out infinite}.primary{position:relative;overflow:hidden}.primary:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35),transparent 70%);transform:translateX(-120%);transition:transform .7s}.primary:hover:after{transform:translateX(120%)}
+.decision{animation:rise .5s ease both}.decision:nth-child(2){animation-delay:.05s}.decision:nth-child(3){animation-delay:.1s}.decision:nth-child(4){animation-delay:.15s}
+@keyframes shine{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
