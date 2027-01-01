@@ -644,6 +644,14 @@
     lines.push('Original client request (exact wording):');
     lines.push(analysis.request);
     lines.push('');
+    lines.push('Open decisions (not agreed):');
+    open.forEach(function (d) {
+      lines.push('- ' + d.name + ': ' + d.value + ' [' + d.state + (provisional ? ', provisional' : '') + ']');
+      if (d.clientCorrection) lines.push('  Client correction (unconfirmed, not approved): "' + d.clientCorrection + '"');
+    });
+    analysis.openItems.forEach(function (o) {
+      lines.push('- New open item: ' + o.text + ' [' + o.state + ']');
+    });
     lines.push('Settled requirements (stated by the client, or explicitly approved):');
     if (!settled.length) lines.push('- None yet. Nothing is confirmed.');
     settled.forEach(function (d) {
@@ -654,14 +662,6 @@
       else if (d.quote) lines.push('  Client words: "' + d.quote + '"');
     });
     lines.push('');
-    lines.push('Open decisions (not agreed):');
-    open.forEach(function (d) {
-      lines.push('- ' + d.name + ': ' + d.value + ' [' + d.state + (provisional ? ', provisional' : '') + ']');
-      if (d.clientCorrection) lines.push('  Client correction (unconfirmed, not approved): "' + d.clientCorrection + '"');
-    });
-    analysis.openItems.forEach(function (o) {
-      lines.push('- New open item: ' + o.text + ' [' + o.state + ']');
-    });
     lines.push('');
     lines.push('Deliverables checklist (settled items only):');
     if (!settled.length) lines.push('- Nothing settled yet, so no confirmed checklist.');

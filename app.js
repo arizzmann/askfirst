@@ -191,10 +191,9 @@
     var open = gated ? 0 : a.decisions.length - settled;
     $('brief-summary').innerHTML = (gated ? '<p class="banner">' + esc(a.banner || E.NON_WEBSITE_BANNER) + '</p>' : '') +
       '<div class="summary-grid">' +
-      '<div><strong>' + settled + '</strong>' + (gated ? 'Settled (withheld)' : 'Settled of 12') + '</div>' +
-      '<div><strong>' + waiting + '</strong>Waiting on client</div>' +
-      '<div><strong>' + open + '</strong>Still open</div>' +
-      '<div><strong>' + a.openItems.length + '</strong>New open items</div></div>' +
+      '<div><strong>Settled ' + settled + ' of 12</strong></div>' +
+      '<div><strong>Still open ' + open + '</strong><small>of which waiting on the client: ' + waiting + '</small></div>' +
+      '<div><strong>New items ' + a.openItems.length + '</strong></div></div>' +
       (!a.reply ? '<p class="muted">Provisional brief: no client reply yet, so nothing inferred is agreed.</p>' : '');
     $('brief-text').value = E.buildBrief(current, a, {
       redact: $('redact-toggle').checked,
