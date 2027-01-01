@@ -89,3 +89,9 @@ html[data-theme=light] body{background:#faf8fc!important;color:#1b1e33!important
 .brand-logo{height:42px;width:auto;color:var(--ink)}html[data-theme=dark] .brand-logo{filter:invert(1)}
 .topbar{flex-wrap:nowrap}.topbar nav{margin-left:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.navbtn,.themebtn{white-space:nowrap;padding:.42rem .65rem;font-size:.92rem}.brand-logo{height:36px}
 @media(max-width:700px){.topbar{gap:.45rem;padding:.65rem .7rem}.brand-logo{height:30px}.navbtn,.themebtn{font-size:.82rem;padding:.38rem .5rem}}
+.themebtn{width:2.5rem;height:2.5rem;padding:0;border-radius:50%;font-size:1.15rem;transition:transform .35s,background .25s}.themebtn:hover{transform:rotate(25deg) scale(1.06)}
+.screen:not(.hidden){animation:rise .45s ease both}.card,.decision,.features article{transition:transform .25s,box-shadow .25s}.card:hover,.decision:hover{transform:translateY(-3px)}
+button{transition:transform .18s,background .2s,color .2s,border-color .2s}button:active{transform:scale(.97)}.primary:hover{transform:translateY(-1px)}
+.brand-logo{transition:transform .3s}.brand:hover .brand-logo{transform:translateY(-2px)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
