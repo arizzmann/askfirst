@@ -324,5 +324,5 @@
   themeBtn.addEventListener('click',function(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');});
   renderMetrics();
   renderRecent();
-  if (!restoreCurrent()) show('dashboard');
+  restoreCurrent(); show('dashboard');
 })();
