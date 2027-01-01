@@ -319,7 +319,7 @@
   });
 
   var themeBtn=$('theme-toggle');
-  function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('askfirst-theme',t);themeBtn.textContent='💡';themeBtn.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');}
+  function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('askfirst-theme',t);themeBtn.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');}
   setTheme(localStorage.getItem('askfirst-theme')||'light');
   themeBtn.addEventListener('click',function(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');});
   renderMetrics();

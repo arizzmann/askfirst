@@ -100,3 +100,10 @@ button{transition:transform .18s,background .2s,color .2s,border-color .2s}butto
 .brand-logo{animation:breathe 4s ease-in-out infinite}.primary{position:relative;overflow:hidden}.primary:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35),transparent 70%);transform:translateX(-120%);transition:transform .7s}.primary:hover:after{transform:translateX(120%)}
 .decision{animation:rise .5s ease both}.decision:nth-child(2){animation-delay:.05s}.decision:nth-child(3){animation-delay:.1s}.decision:nth-child(4){animation-delay:.15s}
 @keyframes shine{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.aurora{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}.aurora i{position:absolute;width:55vw;height:55vw;border-radius:50%;filter:blur(70px);opacity:.28;animation:drift 14s ease-in-out infinite alternate}.aurora i:nth-child(1){background:#8b72ff;left:-15vw;top:-20vw}.aurora i:nth-child(2){background:#38bdf8;right:-18vw;top:15vh;animation-delay:-5s}.aurora i:nth-child(3){background:#f0abfc;left:30vw;bottom:-35vw;animation-delay:-9s}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(9vw,6vh,0) scale(1.18)}}
+.bulb{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+html[data-theme=light] .themebtn{color:#b77900;background:#fff7d6;box-shadow:0 0 18px 5px rgba(255,193,7,.55);animation:bulbGlow 2.2s ease-in-out infinite}
+html[data-theme=light] .bulb-glass{fill:#ffe082}html[data-theme=light] .bulb-rays{opacity:1}
+html[data-theme=dark] .themebtn{color:#777;background:#151622;box-shadow:none}html[data-theme=dark] .bulb-glass{fill:none}html[data-theme=dark] .bulb-rays{opacity:.15}
+@keyframes bulbGlow{0%,100%{box-shadow:0 0 12px 3px rgba(255,193,7,.45)}50%{box-shadow:0 0 24px 8px rgba(255,193,7,.75)}}
