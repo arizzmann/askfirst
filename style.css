@@ -107,3 +107,4 @@ html[data-theme=light] .themebtn{color:#b77900;background:#fff7d6;box-shadow:0 0
 html[data-theme=light] .bulb-glass{fill:#ffe082}html[data-theme=light] .bulb-rays{opacity:1}
 html[data-theme=dark] .themebtn{color:#777;background:#151622;box-shadow:none}html[data-theme=dark] .bulb-glass{fill:none}html[data-theme=dark] .bulb-rays{opacity:.15}
 @keyframes bulbGlow{0%,100%{box-shadow:0 0 12px 3px rgba(255,193,7,.45)}50%{box-shadow:0 0 24px 8px rgba(255,193,7,.75)}}
+.brand{gap:.55rem}.brand-logo{height:34px}.brand-name{font-family:Georgia,serif;font-size:1.35rem}
