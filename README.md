@@ -98,8 +98,7 @@ never dressed as agreed. Unanswered questions stay Waiting.
 
 ## AI disclosure
 
-This build was created with AI assistance during the BuildWithBold final window,
-and that assistance is disclosed here as the event rules require.
+AI tools assisted with implementation and review. Team Deuce owned the concept, decision model, testing, and final submission.
 
 Change from Round 1, in one sentence: we replaced model extraction with
 deterministic rules, because a model that guesses produces false confirmations
