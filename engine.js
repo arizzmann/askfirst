@@ -644,7 +644,7 @@
     lines.push('Original client request (exact wording):');
     lines.push(analysis.request);
     lines.push('');
-    lines.push('Open decisions (not agreed):');
+    lines.push('Open decisions, to be confirmed (not agreed):');
     open.forEach(function (d) {
       lines.push('- ' + d.name + ': ' + d.value + ' [' + d.state + (provisional ? ', provisional' : '') + ']');
       if (d.clientCorrection) lines.push('  Client correction (unconfirmed, not approved): "' + d.clientCorrection + '"');
